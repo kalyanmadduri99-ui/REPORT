@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Wonder what this game is about? 💖</title>
+  <style>
+    body {
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      font-family: Arial, sans-serif;
+      text-align: center;
+      color: #fff;
+      padding: 80px 18px 40px;
+    }
+
+    h1, h2, p { margin: 14px 0; }
+
+    button {
+      padding: 14px 22px;
+      font-size: 18px;
+      border: none;
+      border-radius: 30px;
+      background: #ff4b5c;
+      color: white;
+      cursor: pointer;
+      margin: 10px;
+    }
+    button:hover { background: #ff1e3c; }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .heart { font-size: 48px; cursor: pointer; margin: 20px; }
+
+    #musicBtn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      background: #ffffff;
+      color: #ff4b5c;
+      font-size: 14px;
+      padding: 10px 14px;
+    }
+
+    .card {
+      max-width: 640px;
+      margin: 0 auto;
+      background: rgba(255,255,255,0.14);
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+    }
+
+    input {
+      padding: 12px 14px;
+      font-size: 16px;
+      width: min(420px, 92%);
+      border: none;
+      border-radius: 14px;
+      outline: none;
+      margin-top: 10px;
+    }
+
+    #feedback {
+      margin-top: 12px;
+      font-weight: bold;
+      min-height: 22px;
+    }
+
+    .small {
+      font-size: 14px;
+      opacity: 1;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- MUSIC BUTTON -->
+  <button id="musicBtn" onclick="toggleMusic()">Play music 🎵</button>
+
+  <!-- AUDIO: Put "song.mp3" in the SAME folder as this HTML file -->
+  <audio id="bgMusic" loop preload="auto">
+    <source src="song.mp3" type="audio/mpeg">
+  </audio>
+
+  <div class="card" id="card">
+    <h1 id="title">Welcome to our own little world my jaan 💕</h1>
+    <p id="text">Click a heart to begin 💖</p>
+
+    <div id="hearts">
+      <span class="heart" onclick="startGame()">❤️</span>
+      <span class="heart" onclick="startGame()">❤️</span>
+      <span class="heart" onclick="startGame()">❤️</span>
+    </div>
+
+    <!-- QUIZ AREA -->
+    <div id="quizArea" style="display:none;">
+      <!-- Hint is hidden by default and shown ONLY on wrong answers -->
+      <p class="small" id="hint" style="display:none;"></p>
+
+      <input
+        id="answerInput"
+        type="text"
+        placeholder="Type your answer here…"
+        autocomplete="off"
+        onkeydown="handleEnter(event)"
+      />
+
+      <div>
+        <button id="checkBtn" onclick="checkAnswer()">Check ✅</button>
+        <button id="nextBtn" onclick="nextQuestion()" disabled>Next ➡️</button>
+      </div>
+
+      <div id="feedback"></div>
+    </div>
+  </div>
+
+<script>
+  /* ---------------- MUSIC (keeps playing because we NEVER replace <body>) ---------------- */
+  let playing = false;
+
+  function toggleMusic() {
+    const music = document.getElementById("bgMusic");
+    const btn = document.getElementById("musicBtn");
+
+    if (!playing) {
+      music.volume = 0;
+      music.play().catch((e) => alert("Music error: " + e.message));
+      fadeInMusic(music);
+      btn.innerText = "Pause music ⏸️";
+      playing = true;
+    } else {
+      music.pause();
+      btn.innerText = "Play music 🎵";
+      playing = false;
+    }
+  }
+
+  function fadeInMusic(music) {
+    let vol = 0;
+    const fade = setInterval(() => {
+      if (vol < 0.5) {
+        vol += 0.05;
+        music.volume = vol;
+      } else {
+        clearInterval(fade);
+      }
+    }, 200);
+  }
+
+  function startMusicOnce() {
+    if (!playing) toggleMusic();
+  }
+
+  /* ---------------- QUIZ DATA ---------------- */
+  const quiz = [
+    {
+      question: "Where did we first meet outside Bahrain? 💭",
+      answers: ["frankfurt", "germany", "frankfurt airport", "frankfurt airport bathroom"],
+      hint: "Hint: Think airport + the city 😉"
+    },
+    {
+      question: "When or where was the first time I met you? 😘",
+      answers: ["sonder", "summer 2019", "2019"],
+      hint: "Hint: Our first date spot ✨"
+    },
+    {
+      question: "Where did I first give you the bread tying thingy? 🎶",
+      answers: ["amwaj", "amwaj lagoona", "lagoona"],
+      hint: "Hint: The place with the lagoon 😉"
+    },
+    {
+      question: "Ready for the most important question? Type: yes 💖",
+      answers: ["yes", "yess", "yep", "yeah"],
+      hint: "Hint: Just say yes 😌"
+    }
+  ];
+
+  let current = 0;
+
+  /* ---------------- GAME FLOW ---------------- */
+  function startGame() {
+    startMusicOnce();
+
+    document.getElementById("title").innerText = "Just a few questions for you 💕";
+    document.getElementById("hearts").style.display = "none";
+    document.getElementById("quizArea").style.display = "block";
+
+    current = 0;
+    loadQuestion();
+  }
+
+  function loadQuestion() {
+    const q = quiz[current];
+
+    document.getElementById("text").innerText = q.question;
+
+    const hintEl = document.getElementById("hint");
+    hintEl.innerText = q.hint ? q.hint : "";
+    hintEl.style.display = "none";
+
+    document.getElementById("answerInput").value = "";
+    document.getElementById("feedback").innerText = "";
+    document.getElementById("nextBtn").disabled = true;
+
+    document.getElementById("answerInput").focus();
+  }
+
+  function normalize(s) {
+    return (s || "")
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, " ");
+  }
+
+  function checkAnswer() {
+    const input = normalize(document.getElementById("answerInput").value);
+    const accepted = quiz[current].answers.map(normalize);
+    const hintEl = document.getElementById("hint");
+
+    if (!input) {
+      document.getElementById("feedback").innerText = "Type something first 😌";
+      return;
+    }
+
+    if (accepted.includes(input)) {
+      document.getElementById("feedback").innerText = "Correct! 💖";
+      document.getElementById("nextBtn").disabled = false;
+      hintEl.style.display = "none";
+    } else {
+      document.getElementById("feedback").innerText = "Not quite 🙈 Biggest OOPS!";
+      document.getElementById("nextBtn").disabled = true;
+      hintEl.style.display = "block";
+    }
+  }
+
+  function nextQuestion() {
+    if (document.getElementById("nextBtn").disabled) return;
+
+    current++;
+    if (current < quiz.length) {
+      loadQuestion();
+    } else {
+      showFinalQuestion(); // music keeps playing
+    }
+  }
+
+  function handleEnter(e) {
+    if (e.key === "Enter") checkAnswer();
+  }
+
+  /* ---------------- FINAL QUESTION (updates only the card, not the whole body) ---------------- */
+  function showFinalQuestion() {
+    const card = document.getElementById("card");
+    card.innerHTML = `
+      <h1>💘 One last question… 💘</h1>
+      <h2>Will you be my darling Valentine?</h2>
+      <button onclick="yes()">YES 💖</button>
+      <button onclick="no()">NO 🙈</button>
+    `;
+  }
+
+  function yes() {
+    const card = document.getElementById("card");
+    card.innerHTML = `
+      <h1>🥰 YAYYYY 🥰</h1>
+      <p>You just made me the happiest man of 2026!!! MY HEART IS FULL! ❤️</p>
+      <p>I will ask you now to accept my gift/gifts to you on the 14th and accept my final act to you on the 17th I love you and will always love you forever and ever! 💕</p>
+    `;
+  }
+
+  function no() {
+    alert("Nice try 😌💗 Oversmart! This is never an option with me heheh.");
+  }
+</script>
+
+</body>
+</html>
